@@ -692,17 +692,16 @@ class _RailWearHomeState extends State<RailWearHome> {
                     child: Text('RAIL SECTION ENGINEERING PROFILES',
                       style: TextStyle(color: gold, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
                   ),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset(
-                      'Screenshot_20261019_162726_com_openai_chatgpt_MainActivity_edit_339913075547208.jpg',
-                      width: double.infinity,
-                      fit: BoxFit.fitWidth,
-                      errorBuilder: (context, error, stackTrace) =>
-                        const Padding(padding: EdgeInsets.all(20),
-                          child: Text('Reference image could not be loaded.')),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const RailProfileViewer(),
+                    )),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset('a_dark_themed_infographic_table_image_like_a_rail.png', width: double.infinity, fit: BoxFit.fitWidth),
                     ),
                   ),
+                  const Center(child: Text('Tap to enlarge • Pinch or double-tap to zoom')),
                 ],
               ),
             ),
@@ -846,4 +845,38 @@ class _LaunchEyeState extends State<_LaunchEye> {
         )),
     ]);
   }
+}
+
+class RailProfileViewer extends StatefulWidget {
+  const RailProfileViewer({super.key});
+  @override
+  State<RailProfileViewer> createState() => _RailProfileViewerState();
+}
+class _RailProfileViewerState extends State<RailProfileViewer> {
+  final TransformationController _zoom = TransformationController();
+  TapDownDetails? _tap;
+  @override
+  void dispose() { _zoom.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    appBar: AppBar(title: const Text('Rail section profiles')),
+    body: GestureDetector(
+      onDoubleTapDown: (details) => _tap = details,
+      onDoubleTap: () {
+        if (_zoom.value.getMaxScaleOnAxis() > 1.01) {
+          _zoom.value = Matrix4.identity();
+        } else {
+          final p = _tap?.localPosition ?? Offset.zero;
+          _zoom.value = Matrix4.identity()..translate(-p.dx * 2, -p.dy * 2)..scale(3.0);
+        }
+      },
+      child: InteractiveViewer(
+        transformationController: _zoom,
+        minScale: 1,
+        maxScale: 8,
+        child: SizedBox.expand(child: Image.asset('a_dark_themed_infographic_table_image_like_a_rail.png', fit: BoxFit.contain)),
+      ),
+    ),
+  );
 }
