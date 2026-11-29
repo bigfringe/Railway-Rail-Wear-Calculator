@@ -698,10 +698,11 @@ class _RailWearHomeState extends State<RailWearHome> {
                     )),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: const RailSectionReference(),
+                      child: Image.asset('Screenshot_20261129_081201_com_openai_chatgpt_MainActivity_edit_176999771044041.jpg', width: double.infinity, fit: BoxFit.fitWidth),
                     ),
                   ),
                   const Center(child: Text('Tap to enlarge • Pinch or double-tap to zoom')),
+                  const Padding(padding: EdgeInsets.all(8), child: Text('Draft illustration only — dimensions and wear limits require engineering verification. Not for grinding decisions.', textAlign: TextAlign.center, style: TextStyle(color: Colors.amber, fontSize: 12))),
                 ],
               ),
             ),
@@ -875,79 +876,9 @@ class _RailProfileViewerState extends State<RailProfileViewer> {
         transformationController: _zoom,
         minScale: 1,
         maxScale: 8,
-        child: widget.brandMarkings ? SizedBox.expand(child: Image.asset('a_dark_themed_infographic_table_image_like_a_rail.png', fit: BoxFit.contain)) : const Center(child: RailSectionReference()),
+        child: widget.brandMarkings ? SizedBox.expand(child: Image.asset('a_dark_themed_infographic_table_image_like_a_rail.png', fit: BoxFit.contain)) : SizedBox.expand(child: Image.asset('Screenshot_20261129_081201_com_openai_chatgpt_MainActivity_edit_176999771044041.jpg', fit: BoxFit.contain)),
       ),
     ),
   );
 }
 
-class RailSectionReference extends StatelessWidget {
-  const RailSectionReference({super.key});
-  @override
-  Widget build(BuildContext context) {
-    const entries = <List<String>>[
-      ['RT60 / 60E1', '72', '172', '158'],
-      ['NR60 / 60E2', '72', '172', '158'],
-      ['60E1 / E2 S&C', '72', '172', '162'],
-      ['113A / 56E1', '69.85', '158.75', '145'],
-      ['110A', '', '', ''],
-      ['109 FB', '', '', ''],
-      ['98 FB', '', '', ''],
-      ['95RBH', '69.85', '145.26', '131'],
-      ['97.5 BH', '', '', ''],
-      ['85 BH', '', '', ''],
-    ];
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      const Text('UK RAIL SECTIONS • DRAFT REFERENCE', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFF0BE68), fontWeight: FontWeight.bold)),
-      for (int i = 0; i < entries.length; i += 3)
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (int j = i; j < i + 3; j++)
-            Expanded(child: j >= entries.length ? const SizedBox() : Padding(
-              padding: const EdgeInsets.all(2),
-              child: AspectRatio(aspectRatio: 0.85, child: CustomPaint(painter: _ReferenceSectionPainter(entries[j]))),
-            )),
-        ]),
-      const Text('Schematic only. Historical no-sidewear limits; not grinding authority. Current controlled standard and legacy dimensions require verification.', textAlign: TextAlign.center, style: TextStyle(fontSize: 10)),
-    ]);
-  }
-}
-class _ReferenceSectionPainter extends CustomPainter {
-  final List<String> data;
-  _ReferenceSectionPainter(this.data);
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 120, size.height / 142);
-    const gold = Color(0xFFF0BE68);
-    final edge = Paint()..color=gold..style=PaintingStyle.stroke..strokeWidth=0.8;
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(1,1,118,140),const Radius.circular(5)),edge);
-    void label(String value,double x,double y,Color color,double font) {
-      final p=TextPainter(text:TextSpan(text:value,style:TextStyle(color:color,fontSize:font,fontWeight:FontWeight.bold)),textDirection:TextDirection.ltr,textAlign:TextAlign.center)..layout(maxWidth:116);
-      p.paint(canvas,Offset(x-p.width/2,y));
-    }
-    label(data[0],60,5,gold,9);
-    if(data[1].isEmpty) {
-      label('Dimensions pending',60,60,Colors.white,9);
-      canvas.restore(); return;
-    }
-    final h=double.parse(data[2]), w=double.parse(data[1]), min=double.parse(data[3]);
-    final scale=78/h, half=w*scale/2, left=54-half,right=54+half;
-    final top=32.0, bottom=110.0;
-    final bh=data[0].contains('BH');
-    final path=Path()..moveTo(left,top+3)..quadraticBezierTo(54,top-3,right,top+3)..lineTo(right,top+16)..quadraticBezierTo(right,top+20,58,top+24)..lineTo(58,bottom-15)..lineTo(bh?right:88,bottom-7)..lineTo(bh?right:88,bottom)..lineTo(bh?left:20,bottom)..lineTo(bh?left:20,bottom-7)..lineTo(50,bottom-15)..lineTo(50,top+24)..quadraticBezierTo(left,top+20,left,top+16)..close();
-    canvas.drawPath(path,Paint()..shader=const LinearGradient(colors:[Color(0xFF777D82),Color(0xFFE5E7EA),Color(0xFF92999E)]).createShader(const Rect.fromLTWH(20,32,68,78)));
-    canvas.drawLine(Offset(left,26),Offset(right,26),edge);
-    canvas.drawLine(const Offset(99,32),const Offset(99,110),edge);
-    for(final x in [left,right]) {canvas.drawLine(Offset(x,23),Offset(x,29),edge);}
-    for(final y in [32.0,110.0]) {canvas.drawLine(Offset(96,y),Offset(102,y),edge);}
-    label('${data[1]} mm',54,16,gold,8);
-    label(data[2],99,64,gold,7);
-    final y=bottom-min*scale;
-    canvas.drawLine(Offset(left-3,y),Offset(right+3,y),Paint()..color=Colors.redAccent..strokeWidth=2);
-    label('Min ${data[3]} mm',60,114,Colors.redAccent,9);
-    label('Wear ${(h-min).toStringAsFixed(2)} mm',60,127,Colors.white,8);
-    canvas.restore();
-  }
-  @override
-  bool shouldRepaint(covariant _ReferenceSectionPainter oldDelegate)=>oldDelegate.data!=data;
-}
