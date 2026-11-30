@@ -16,6 +16,17 @@ jobs:
           channel: stable
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name railway_rail_wear_calculator .
+      - name: Verify stable Android package identity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle.kts')
+          s=p.read_text()
+          expected='com.example.railway_rail_wear_calculator'
+          assert re.search(r'applicationId\s*=\s*"' + re.escape(expected) + r'"',s), 'Android package ID changed: existing installs would not update'
+          print('Verified package ID:',expected)
+          PY
       - name: Install FFmpeg
         run: |
           sudo apt-get update
