@@ -312,7 +312,8 @@ class _RailWearHomeState extends State<RailWearHome> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
-              child: Row(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
                 Container(
                   width: 48,
                   height: 48,
@@ -336,16 +337,14 @@ class _RailWearHomeState extends State<RailWearHome> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                const Expanded(flex: 4, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Rail type', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-                ])),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 6,
-                  child: DropdownButtonFormField<String>(
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('Rail type', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold))),
+                ]),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
                     value: railType,
                     isExpanded: true,
+                    itemHeight: null,
                     decoration: InputDecoration(
                       hintText: 'Select rail type',
                       filled: true,
@@ -355,48 +354,22 @@ class _RailWearHomeState extends State<RailWearHome> {
                       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: gold, width: 2)),
                     ),
                     menuMaxHeight: 520,
-                    items: railTypes.map((type) => DropdownMenuItem(
+                    items: railTypes.map((type) => DropdownMenuItem<String>(
                       value: type,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: const BoxDecoration(
-                          border: Border(bottom: BorderSide(color: Color(0xFFB99459))),
-                        ),
-                        child: Text(railTypeDisplay[type]!, style: const TextStyle(fontSize: 12, height: 1.25), maxLines: 4),
-                      ),
-                    )).toList(),
-                    selectedItemBuilder: (context) => railTypes.map((type) {
-                      final display = railTypeDisplay[type]!;
-                      final parts = display.split('\n');
-                      return Align(
-                        alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              parts.first,
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1.0),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 5),
-                            if (parts.length > 1)
-                              Text(
-                                parts.sublist(1).join(' '),
-                                style: const TextStyle(fontSize: 10, height: 1.0),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                            for (final line in railTypeDisplay[type]!.split('\n'))
+                              Text(line, style: TextStyle(fontSize: 14, height: 1.35, fontWeight: line.startsWith('Minimum') ? FontWeight.bold : FontWeight.normal, color: line.startsWith('Minimum') ? gold : null)),
                           ],
                         ),
-                      );
-                    }).toList(),
+                      ),
+                    )).toList(),
                     onChanged: (value) => setState(() { railType = value; sideResult = null; depthResult = null; }),
                   ),
-                ),
               ]),
             ),
             const SizedBox(height: 10),
