@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:video_player/video_player.dart';
 import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -781,25 +783,73 @@ class _LaunchEye extends StatefulWidget {
 }
 
 class _LaunchEyeState extends State<_LaunchEye> {
+  final VideoPlayerController _video =
+      VideoPlayerController.asset('Think_Atlas_Closing_Eye.mp4');
+  Timer? _timeout;
   bool opening = true;
+  bool _ready = false;
+  bool _fading = false;
 
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(const Duration(seconds: 4), () {
-      if (mounted) setState(() => opening = false);
-    });
+    _timeout = Timer(const Duration(seconds: 15), _finish);
+    _start();
+  }
+
+  Future<void> _start() async {
+    try {
+      await _video.initialize();
+      if (!mounted || _fading) return;
+      await _video.setLooping(false);
+      await _video.setVolume(0);
+      if (!mounted || _fading) return;
+      _video.addListener(_checkEnd);
+      setState(() => _ready = true);
+      await _video.play();
+    } catch (_) {
+      _finish();
+    }
+  }
+
+  void _checkEnd() {
+    final value = _video.value;
+    if (value.hasError || value.isCompleted) _finish();
+  }
+
+  void _finish() {
+    if (!mounted || _fading) return;
+    _timeout?.cancel();
+    setState(() => _fading = true);
+  }
+
+  @override
+  void dispose() {
+    _timeout?.cancel();
+    _video.removeListener(_checkEnd);
+    _video.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Stack(fit: StackFit.expand, children: [
-      ExcludeFocus(excluding: opening, child: widget.child),
+      ExcludeFocus(excluding: opening, child: IgnorePointer(
+        ignoring: opening, child: widget.child)),
       if (opening)
-        BlockSemantics(child: ColoredBox(
-          color: Colors.black,
-          child: Image.asset('assets/think_atlas.gif',
-              fit: BoxFit.contain, semanticLabel: 'Think Atlas'),
+        BlockSemantics(child: AnimatedOpacity(
+          opacity: _fading ? 0 : 1,
+          duration: const Duration(milliseconds: 650),
+          onEnd: () {
+            if (mounted && _fading) setState(() => opening = false);
+          },
+          child: ColoredBox(
+            color: Colors.black,
+            child: Center(child: _ready
+                ? AspectRatio(aspectRatio: _video.value.aspectRatio,
+                    child: VideoPlayer(_video))
+                : const SizedBox.shrink()),
+          ),
         )),
     ]);
   }

@@ -1,13 +1,14 @@
 name: railway_rail_wear_calculator
 description: Railway Rail Wear Calculator prototype
 publish_to: "none"
-version: 0.2.3+65
+version: 0.2.3+66
 environment:
   sdk: ">=3.3.0 <4.0.0"
 dependencies:
   flutter:
     sdk: flutter
   audioplayers: ^6.1.0
+  video_player: ^2.9.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -16,6 +17,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - Think_Atlas_Closing_Eye.mp4
     - Screenshot_20261128_005800_com_google_android_googlequicksearchbox_GoogleAppActivi_edit_139221601251994.jpg
     - assets/think_atlas.gif
     - assets/nr4_gauge.jpg
