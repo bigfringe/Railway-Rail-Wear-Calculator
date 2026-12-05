@@ -614,7 +614,7 @@ class _RailWearHomeState extends State<RailWearHome> {
               decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Image.asset(
-                  'assets/rail_reference.jpg',
+                  'Screenshot_20261205_054042.jpg',
                   width: double.infinity,
                   fit: BoxFit.fitWidth,
                   semanticLabel: 'Rail depth and sidewear reference illustration',
