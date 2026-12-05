@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 // NR4 provides a step reading (S), not a direct millimetre measurement.
@@ -187,32 +188,41 @@ class _RailWearHomeState extends State<RailWearHome> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: border),
       ),
-      child: Row(children: [
-        Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFF233744), borderRadius: BorderRadius.circular(14), border: Border.all(color: border)), child: Icon(icon, size: 27, color: gold)),
-        const SizedBox(width: 10),
-        Expanded(
-          flex: 5,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: LayoutBuilder(builder: (context, constraints) {
+        final heading = Row(children: [
+          Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFF233744), borderRadius: BorderRadius.circular(14), border: Border.all(color: border)), child: Icon(icon, size: 27, color: gold)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: TextStyle(fontSize: embedded ? 21 : 17, fontWeight: FontWeight.bold)),
             Text(subtitle, style: TextStyle(fontSize: embedded ? 16 : null, color: const Color(0xFFCFDBDE))),
-          ]),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          flex: 5,
-          child: TextField(
-            controller: controller,
-            onChanged: (_) {
-              if (sideResult != null || depthResult != null) {
-                setState(() { sideResult = null; depthResult = null; });
-              }
-            },
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: TextStyle(fontSize: embedded ? 32 : 25, fontWeight: FontWeight.w800),
-            decoration: fieldDecoration('0.0', unit: unit),
-          ),
-        ),
-      ]),
+          ])),
+        ]);
+        final field = TextField(
+          controller: controller,
+          onChanged: (_) {
+            if (sideResult != null || depthResult != null) {
+              setState(() { sideResult = null; depthResult = null; });
+            }
+          },
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            TextInputFormatter.withFunction((oldValue, newValue) =>
+              RegExp(r'^[0-9]*$').hasMatch(newValue.text) ? newValue : oldValue),
+          ],
+          style: TextStyle(fontSize: embedded ? 32 : 25, fontWeight: FontWeight.w800),
+          decoration: fieldDecoration('0', unit: unit),
+        );
+        if (constraints.maxWidth < 480) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            heading, const SizedBox(height: 10), field,
+          ]);
+        }
+        return Row(children: [
+          Expanded(flex: 5, child: heading),
+          const SizedBox(width: 12),
+          Expanded(flex: 5, child: field),
+        ]);
+      }),
     );
   }
 
