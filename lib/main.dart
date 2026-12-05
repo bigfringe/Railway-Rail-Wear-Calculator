@@ -682,7 +682,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                     )),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.asset('Screenshot_20261129_081201_com_openai_chatgpt_MainActivity_edit_176999771044041.jpg', width: double.infinity, fit: BoxFit.fitWidth),
+                      child: Image.asset('Screenshot_20261205_052034_com_openai_chatgpt_MainActivity_edit_65572470314881.jpg', width: double.infinity, fit: BoxFit.fitWidth),
                     ),
                   ),
                   const Center(child: Text('Tap to enlarge • Pinch or double-tap to zoom')),
