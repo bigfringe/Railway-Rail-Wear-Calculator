@@ -14,6 +14,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
+      - uses: gradle/actions/setup-gradle@v4
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name railway_rail_wear_calculator .
       - name: Verify stable Android package identity
