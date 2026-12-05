@@ -1,3 +1,4 @@
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -27,7 +28,7 @@ class RailWearApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Rail Wear Calculator',
       theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: const Color(0xFF071820),
+        scaffoldBackgroundColor: const Color(0xFF101418),
         colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark),
       ),
       home: const RailWearHome(),
@@ -43,8 +44,8 @@ class RailWearHome extends StatefulWidget {
 
 class _RailWearHomeState extends State<RailWearHome> {
   static const gold = Color(0xFFF0BE68);
-  static const panel = Color(0xFF182933);
-  static const border = Color(0xFFB99459);
+  static const panel = Color(0xFF20262C);
+  static const border = Color(0xFFD6B477);
 
   final sideWear = TextEditingController();
   final measuredDepth = TextEditingController();
@@ -160,7 +161,7 @@ class _RailWearHomeState extends State<RailWearHome> {
     hintText: hint,
     suffixText: unit,
     filled: true,
-    fillColor: const Color(0xFF071820),
+    fillColor: const Color(0xFF101418),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
@@ -184,13 +185,14 @@ class _RailWearHomeState extends State<RailWearHome> {
       margin: embedded ? EdgeInsets.zero : const EdgeInsets.only(bottom: 10),
       padding: embedded ? EdgeInsets.zero : const EdgeInsets.all(14),
       decoration: embedded ? null : BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: border),
+        border: Border.all(color: border, width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
       ),
       child: LayoutBuilder(builder: (context, constraints) {
         final heading = Row(children: [
-          Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFF233744), borderRadius: BorderRadius.circular(14), border: Border.all(color: border)), child: Icon(icon, size: 27, color: gold)),
+          Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFF343D45), borderRadius: BorderRadius.circular(14), border: Border.all(color: border)), child: Icon(icon, size: 27, color: gold)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: TextStyle(fontSize: embedded ? 21 : 17, fontWeight: FontWeight.bold)),
@@ -209,7 +211,7 @@ class _RailWearHomeState extends State<RailWearHome> {
             TextInputFormatter.withFunction((oldValue, newValue) =>
               RegExp(r'^[0-9]*$').hasMatch(newValue.text) ? newValue : oldValue),
           ],
-          style: TextStyle(fontSize: embedded ? 32 : 25, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: embedded ? 32 : 25, fontWeight: FontWeight.w800, letterSpacing: 1.5, fontFeatures: const [FontFeature.tabularFigures()]),
           decoration: fieldDecoration('0', unit: unit),
         );
         if (constraints.maxWidth < 480) {
@@ -230,9 +232,10 @@ class _RailWearHomeState extends State<RailWearHome> {
     child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF182933),
+        color: const Color(0xFF20262C),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border),
+        border: Border.all(color: border, width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
       ),
       child: Column(children: [
         Icon(icon, color: Colors.white70),
@@ -280,7 +283,9 @@ class _RailWearHomeState extends State<RailWearHome> {
               final eye = Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  border: Border.all(color: gold, width: 1),
+                  border: Border.all(color: gold, width: 2),
+                  gradient: const LinearGradient(colors: [Color(0xFF343D45), Color(0xFF11161B)]),
+                  boxShadow: const [BoxShadow(color: Color(0x55F0BE68), blurRadius: 8)],
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Image.asset('assets/think_atlas.gif',
@@ -306,7 +311,7 @@ class _RailWearHomeState extends State<RailWearHome> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
+              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
               child: Row(children: [
                 Container(
                   width: 48,
@@ -344,7 +349,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                     decoration: InputDecoration(
                       hintText: 'Select rail type',
                       filled: true,
-                      fillColor: const Color(0xFF071820),
+                      fillColor: const Color(0xFF101418),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFD2AC72))),
                       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: gold, width: 2)),
@@ -397,7 +402,7 @@ class _RailWearHomeState extends State<RailWearHome> {
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
+              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Was the rail manufactured before 1979?',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
@@ -427,9 +432,10 @@ class _RailWearHomeState extends State<RailWearHome> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: border),
+                border: Border.all(color: border, width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Row(children: [
@@ -482,9 +488,10 @@ class _RailWearHomeState extends State<RailWearHome> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: border),
+                border: Border.all(color: border, width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Row(children: [
@@ -507,7 +514,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                   hint: const Text('Select Yes or No'),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFF071820),
+                    fillColor: const Color(0xFF101418),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -537,6 +544,9 @@ class _RailWearHomeState extends State<RailWearHome> {
                 style: FilledButton.styleFrom(
                   backgroundColor: gold,
                   foregroundColor: Colors.black,
+                  elevation: 6,
+                  shadowColor: const Color(0xFF9B702A),
+                  side: const BorderSide(color: Color(0xFFFFE7A0), width: 2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: calculate,
@@ -552,6 +562,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                   color: panel,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: revealed ? tone : border, width: 2),
+                  boxShadow: [BoxShadow(color: (revealed ? tone : border).withOpacity(0.20), blurRadius: 14, spreadRadius: 1)],
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (!revealed)
@@ -600,7 +611,7 @@ class _RailWearHomeState extends State<RailWearHome> {
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
+              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('REAL RAIL REFERENCE', style: TextStyle(color: gold, fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 10),
@@ -660,7 +671,7 @@ class _RailWearHomeState extends State<RailWearHome> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
+                decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
                 child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('⚠  DEFECT GUIDANCE', style: TextStyle(fontWeight: FontWeight.w800)),
                   Divider(),
@@ -674,7 +685,7 @@ class _RailWearHomeState extends State<RailWearHome> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
+                decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
                 child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('📖  QUICK REFERENCE', style: TextStyle(fontWeight: FontWeight.w800)),
                   Divider(),
@@ -690,9 +701,10 @@ class _RailWearHomeState extends State<RailWearHome> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: border),
+                border: Border.all(color: border, width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -720,9 +732,10 @@ class _RailWearHomeState extends State<RailWearHome> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF233744), panel, Color(0xFF101D28)]),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: border),
+                border: Border.all(color: border, width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
