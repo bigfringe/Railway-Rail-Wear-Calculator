@@ -56,11 +56,10 @@ class _RailWearHomeState extends State<RailWearHome> {
   final AudioPlayer _hornPlayer = AudioPlayer();
   String? railType;
   String? railAge;
-  String? jointProximity;
-  bool? get withinNineMetresOfFishplate => jointProximity == null
-      ? null : jointProximity == 'fishplate' || jointProximity == 'both';
-  bool get clampReviewRequired => jointProximity == 'clamp' ||
-      jointProximity == 'both' || jointProximity == 'unknown';
+  bool? jointProximity;
+  bool? get withinNineMetresOfFishplate => jointProximity;
+  // A combined Yes does not distinguish a fishplate from a potentially damaged clamped rail.
+  bool get clampReviewRequired => jointProximity == true;
   double? sideResult;
   double? depthResult;
   int calculationId = 0;
@@ -539,14 +538,14 @@ class _RailWearHomeState extends State<RailWearHome> {
                 ]),
                 const SizedBox(height: 8),
                 const Text(
-                  'Select the fitting within 9 m, including at exactly 9 m. A clamp may indicate existing rail damage.',
+                  'Select Yes if either a clamp or fishplate is within 9 m (including exactly 9 m). Select No only after confirming neither is present.',
                   style: TextStyle(color: Color(0xFFCFDBDE)),
                 ),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<bool>(
                   value: jointProximity,
                   isExpanded: true,
-                  hint: const Text('Select fitting or none'),
+                  hint: const Text('Select Yes or No'),
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: const Color(0xFF101418),
@@ -561,11 +560,8 @@ class _RailWearHomeState extends State<RailWearHome> {
                     ),
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'fishplate', child: Text('Fishplate within 9 m')),
-                    DropdownMenuItem(value: 'clamp', child: Text('Clamp within 9 m')),
-                    DropdownMenuItem(value: 'both', child: Text('Both within 9 m')),
-                    DropdownMenuItem(value: 'neither', child: Text('Neither within 9 m')),
-                    DropdownMenuItem(value: 'unknown', child: Text('Unknown — check on site')),
+                    DropdownMenuItem(value: true, child: Text('YES')),
+                    DropdownMenuItem(value: false, child: Text('NO')),
                   ],
                   onChanged: (value) => setState(() {
                     jointProximity = value;
@@ -576,7 +572,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                 if (clampReviewRequired) ...[
                   const SizedBox(height: 12),
                   const Text(
-                    'ENGINEERING REVIEW REQUIRED — a clamp may secure damaged rail. Confirm rail condition and applicable restrictions before grinding. No grinding ceiling is calculated for this selection.',
+                    'ENGINEERING REVIEW REQUIRED — a clamp or fishplate is present. Confirm rail condition and applicable restrictions before grinding. No grinding ceiling is calculated for this selection.',
                     style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w800),
                   ),
                 ],
@@ -705,7 +701,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                   Divider(),
                   Text('Fishplate distance rule (GCRT5021, Table 19)\nWithin 9 m: base minimum + L\nOver 9 m: base minimum'),
                   Divider(),
-                  Text('Clamp within 9 m: engineering review required. Clamp-specific rules are not yet verified.'),
+                  Text('Clamp or fishplate within 9 m: engineering review required before a grinding ceiling can be displayed. Clamp-specific rules are not yet verified.'),
                 ]),
               ),
             ]),
