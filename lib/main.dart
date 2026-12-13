@@ -310,7 +310,8 @@ class _RailWearHomeState extends State<RailWearHome> {
     final limitReached = grindAvailable < 1;
     final shiftUpperBound = grindAvailable > shiftGrindingLimitMm
         ? shiftGrindingLimitMm : grindAvailable;
-    final tone = limitReached ? Colors.redAccent : Colors.amber;
+    final tone = limitReached ? Colors.redAccent
+        : shiftUpperBound < shiftGrindingLimitMm ? Colors.amber : const Color(0xFF00E653);
 
     return Scaffold(
       body: SafeArea(
@@ -632,13 +633,13 @@ class _RailWearHomeState extends State<RailWearHome> {
                       ),
                       child: Text(limitReached
                         ? 'DO NOT GRIND\nRemaining: ${rawGrindAvailable.toStringAsFixed(2)} mm'
-                         : 'PER-SHIFT CEILING (NOT AUTHORISATION)\n$shiftUpperBound mm maximum before other restrictions',
+                         : 'Permissible grinding (shift ceiling): $shiftUpperBound mm\nRail depth left to grind (calculated): ${rawGrindAvailable.toStringAsFixed(rawGrindAvailable == rawGrindAvailable.truncateToDouble() ? 0 : 2)} mm',
                         style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: tone)),
                     ),
                   const SizedBox(height: 12),
-                   Text('Calculated remaining rail-depth margin: ${rawGrindAvailable.toStringAsFixed(2)} mm'),
+                   const Text('Draft result — not authorisation to grind.', style: TextStyle(color: Colors.amber, fontWeight: FontWeight.w700)),
                    const SizedBox(height: 8),
-                   const Text('5 mm maximum cumulative grinding in one shift without Rail Manager authorisation.', style: TextStyle(color: gold, fontWeight: FontWeight.w800, fontSize: 17)),
+                   const Text('5 mm maximum in one shift without Rail Manager authorisation.', style: TextStyle(color: gold, fontWeight: FontWeight.w800, fontSize: 17)),
                    const SizedBox(height: 6),
                    const Text('Account for material already removed during this shift. Any total above 5 mm requires Rail Manager authorisation. Authorisation does not override rail wear limits.', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700)),
                    const SizedBox(height: 8),
