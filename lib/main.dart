@@ -360,12 +360,27 @@ class _RailWearHomeState extends State<RailWearHome> {
                       value: type,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            for (final line in railTypeDisplay[type]!.split('\n'))
-                              Text(line, style: TextStyle(fontSize: 14, height: 1.35, fontWeight: line.startsWith('Minimum') ? FontWeight.bold : FontWeight.normal, color: line.startsWith('Minimum') ? gold : null)),
+                            Expanded(child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final line in railTypeDisplay[type]!.split('\n'))
+                                  Text(line, style: TextStyle(fontSize: 14, height: 1.35, fontWeight: line.startsWith('Minimum') ? FontWeight.bold : FontWeight.normal, color: line.startsWith('Minimum') ? gold : null)),
+                              ],
+                            )),
+                            const SizedBox(width: 6),
+                            SizedBox(width: 60, child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final index in RailProfileChart.indicesForType(type))
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 2),
+                                    child: RailProfileCrop(index: index, illustrationOnly: true),
+                                  ),
+                              ],
+                            )),
                           ],
                         ),
                       ),
@@ -651,17 +666,33 @@ class _RailWearHomeState extends State<RailWearHome> {
                     child: Text('RAIL SECTION ENGINEERING PROFILES',
                       style: TextStyle(color: gold, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
                   ),
+                  const Padding(padding: EdgeInsets.all(8), child: Text('Draft illustration only — dimensions and wear limits require engineering verification. Not for grinding decisions.', textAlign: TextAlign.center, style: TextStyle(color: Colors.amber, fontSize: 12))),
+                  LayoutBuilder(builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 700 ? 3 : (constraints.maxWidth >= 500 ? 2 : 1);
+                    final tileWidth = (constraints.maxWidth - (columns - 1) * 8) / columns;
+                    return Wrap(spacing: 8, runSpacing: 8, children: [
+                      for (var index = 0; index < RailProfileChart.panels.length; index++)
+                        SizedBox(width: tileWidth, child: InkWell(
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => RailProfileViewer(profileIndex: index),
+                          )),
+                          child: RailProfileCrop(index: index),
+                        )),
+                    ]);
+                  }),
+                  const SizedBox(height: 8),
+                  const Center(child: Text('Tap a rail profile to enlarge')),
+                  const SizedBox(height: 12),
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => const RailProfileViewer(),
                     )),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.asset('Screenshot_20261205_052034_com_openai_chatgpt_MainActivity_edit_65572470314881.jpg', width: double.infinity, fit: BoxFit.fitWidth),
+                      child: const RailProfileChart(),
                     ),
                   ),
-                  const Center(child: Text('Tap to enlarge • Pinch or double-tap to zoom')),
-                  const Padding(padding: EdgeInsets.all(8), child: Text('Draft illustration only — dimensions and wear limits require engineering verification. Not for grinding decisions.', textAlign: TextAlign.center, style: TextStyle(color: Colors.amber, fontSize: 12))),
+                  const Center(child: Text('Full reference chart • Tap to enlarge')),
                 ],
               ),
             ),
@@ -855,9 +886,123 @@ class _LaunchEyeState extends State<_LaunchEye> {
   }
 }
 
+// The chart uses the original artwork, cropped at display time so the
+// individual illustrations and full reference stay consistent. Coordinates
+// are measured on a 1490 x 1024 reference canvas, scaled from the source JPEG.
+class RailProfileChart extends StatelessWidget {
+  const RailProfileChart({super.key});
+  static const double chartWidth = 1490;
+  static const double chartHeight = 1024;
+  static const asset = 'Screenshot_20261205_052034_com_openai_chatgpt_MainActivity_edit_65572470314881.jpg';
+  static const panels = <Rect>[
+    Rect.fromLTWH(8, 142, 488, 205),
+    Rect.fromLTWH(505, 142, 484, 205),
+    Rect.fromLTWH(997, 142, 486, 205),
+    Rect.fromLTWH(8, 348, 488, 196),
+    Rect.fromLTWH(505, 348, 484, 196),
+    Rect.fromLTWH(997, 348, 486, 196),
+    Rect.fromLTWH(8, 545, 488, 184),
+    Rect.fromLTWH(505, 545, 484, 184),
+    Rect.fromLTWH(997, 545, 486, 184),
+    Rect.fromLTWH(8, 731, 488, 190),
+  ];
+  static const names = <String>[
+    'RT60 / 60E1 flat bottom', 'NR60 / 60E2 flat bottom',
+    'RT60 / NR60 switches and crossings', '113A / 56E1 flat bottom',
+    '110A flat bottom', '109 flat bottom', '98 flat bottom',
+    '95RBH bullhead', '97.5 bullhead', '85 bullhead',
+  ];
+  static const _labels = <Rect>[
+    Rect.fromLTWH(255, 257, 125, 41),
+    Rect.fromLTWH(748, 257, 125, 41),
+    Rect.fromLTWH(1242, 257, 125, 41),
+    Rect.fromLTWH(255, 453, 125, 40),
+    Rect.fromLTWH(748, 453, 125, 40),
+    Rect.fromLTWH(1242, 453, 125, 40),
+    Rect.fromLTWH(255, 646, 125, 40),
+    Rect.fromLTWH(748, 646, 125, 40),
+    Rect.fromLTWH(1242, 646, 125, 40),
+    Rect.fromLTWH(255, 830, 125, 41),
+  ];
+  static List<int> indicesForType(String type) {
+    switch (type) {
+      case '60E1 / 60E2 plain line': return const [0, 1];
+      case '60E1 / 60E2 S&C': return const [2];
+      case '56E1 / 113A': return const [3];
+      case '109 / 110A': return const [5, 4];
+      case '98 FB': return const [6];
+      case '95 / 97.5 BH': return const [7, 8];
+      case '85 BH': return const [9];
+      default: return const [];
+    }
+  }
+  static Widget canvas() => SizedBox(
+    width: chartWidth, height: chartHeight,
+    child: Stack(children: [
+      Positioned.fill(child: Image.asset(asset, fit: BoxFit.fill, excludeFromSemantics: true)),
+      // Cover only the original label, not the numerical minimum or its units.
+      for (final rect in _labels)
+        Positioned.fromRect(rect: rect, child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0xFFD40000), Color(0xFFA80000), Color(0xFF650000)]),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2),
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+              child: Text('Minimum height', maxLines: 1,
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600))),
+          ),
+        )),
+      // The key now uses a red highlight swatch rather than a line symbol.
+      Positioned(left: 780, top: 773, width: 65, height: 23,
+        child: DecoratedBox(decoration: BoxDecoration(color: const Color(0xFF080808),
+          borderRadius: BorderRadius.circular(3)), child: Center(child: Container(
+            width: 55, height: 16, decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4), color: const Color(0xFFC80000)),
+          )))),
+    ]),
+  );
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: chartWidth / chartHeight,
+    child: FittedBox(fit: BoxFit.contain, child: canvas()),
+  );
+}
+
+class RailProfileCrop extends StatelessWidget {
+  final int index;
+  final bool illustrationOnly;
+  const RailProfileCrop({super.key, required this.index, this.illustrationOnly = false});
+  @override
+  Widget build(BuildContext context) {
+    final panel = RailProfileChart.panels[index];
+    final rect = illustrationOnly
+      ? Rect.fromLTWH(panel.left + 15, panel.top + 37, 220, panel.height - 45)
+      : panel;
+    return Semantics(
+      image: true,
+      label: RailProfileChart.names[index] + ' — draft illustration',
+      child: AspectRatio(
+        aspectRatio: rect.width / rect.height,
+        child: FittedBox(fit: BoxFit.contain,
+          child: SizedBox(width: rect.width, height: rect.height,
+            child: ClipRect(child: Stack(clipBehavior: Clip.hardEdge, children: [
+              Positioned(left: -rect.left, top: -rect.top,
+                width: RailProfileChart.chartWidth, height: RailProfileChart.chartHeight,
+                child: RailProfileChart.canvas()),
+            ])),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class RailProfileViewer extends StatefulWidget {
   final bool brandMarkings;
-  const RailProfileViewer({super.key, this.brandMarkings = false});
+  final int? profileIndex;
+  const RailProfileViewer({super.key, this.brandMarkings = false, this.profileIndex});
   @override
   State<RailProfileViewer> createState() => _RailProfileViewerState();
 }
@@ -869,7 +1014,12 @@ class _RailProfileViewerState extends State<RailProfileViewer> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
-    appBar: AppBar(title: Text(widget.brandMarkings ? 'Rail identification & brand markings' : 'Rail section profiles')),
+    appBar: AppBar(title: Text(widget.brandMarkings ? 'Rail identification & brand markings' : widget.profileIndex == null ? 'Rail section profiles' : RailProfileChart.names[widget.profileIndex!])),
+    bottomNavigationBar: widget.brandMarkings ? null : const SafeArea(
+      child: Padding(padding: EdgeInsets.all(10), child: Text(
+        'Draft illustration only — verify dimensions and limits against controlled standards.',
+        textAlign: TextAlign.center, style: TextStyle(color: Colors.amber, fontSize: 12))),
+    ),
     body: GestureDetector(
       onDoubleTapDown: (details) => _tap = details,
       onDoubleTap: () {
@@ -884,7 +1034,11 @@ class _RailProfileViewerState extends State<RailProfileViewer> {
         transformationController: _zoom,
         minScale: 1,
         maxScale: 8,
-        child: widget.brandMarkings ? SizedBox.expand(child: Image.asset('a_dark_themed_infographic_table_image_like_a_rail.png', fit: BoxFit.contain)) : SizedBox.expand(child: Image.asset('Screenshot_20261129_081201_com_openai_chatgpt_MainActivity_edit_176999771044041.jpg', fit: BoxFit.contain)),
+        child: widget.brandMarkings
+          ? SizedBox.expand(child: Image.asset('a_dark_themed_infographic_table_image_like_a_rail.png', fit: BoxFit.contain))
+          : Center(child: widget.profileIndex == null
+              ? const RailProfileChart()
+              : RailProfileCrop(index: widget.profileIndex!)),
       ),
     ),
   );
