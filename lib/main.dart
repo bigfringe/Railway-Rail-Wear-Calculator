@@ -495,8 +495,9 @@ class _RailWearHomeState extends State<RailWearHome> {
                           blendMode: BlendMode.modulate,
                           shaderCallback: (bounds) => const LinearGradient(
                             begin: Alignment.topLeft, end: Alignment.bottomRight,
-                            colors: [Color(0xFFBBC7D0), Colors.white, Color(0xFFADBCC7), Colors.white, Color(0xFFC4D0D8)],
-                            stops: [0, 0.33, 0.48, 0.7, 1],
+                            // Polished steel lighting; keep the original gauge image and graduations.
+                            colors: [Color(0xFFC1CDD7), Color(0xFFE5EEF5), Colors.white, Color(0xFFEFF7FC), Color(0xFFA9BAC8), Color(0xFFDCE9F2), Colors.white, Color(0xFFD0DDE7)],
+                            stops: [0, 0.16, 0.28, 0.34, 0.49, 0.63, 0.76, 1],
                           ).createShader(bounds),
                           child: ColorFiltered(
                           // Key out the white backing while retaining the original metal and markings.
