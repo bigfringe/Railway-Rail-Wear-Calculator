@@ -603,12 +603,7 @@ class _RailWearHomeState extends State<RailWearHome> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343D45), panel, Color(0xFF11161B)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Image.asset(
-                  'Screenshot_20261205_054042.jpg',
-                  width: double.infinity,
-                  fit: BoxFit.fitWidth,
-                  semanticLabel: 'Rail depth and sidewear reference illustration',
-                ),
+                const RailDepthReferenceIllustration(),
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
                   child: Text('Illustration only — use approved measurement procedures.',
@@ -889,6 +884,54 @@ class _LaunchEyeState extends State<_LaunchEye> {
 // The chart uses the original artwork, cropped at display time so the
 // individual illustrations and full reference stay consistent. Coordinates
 // are measured on a 1490 x 1024 reference canvas, scaled from the source JPEG.
+// Preserve the original reference photograph and recolour only its
+// bottom-left legend arrow, to match the red vertical measurement arrow.
+class RailDepthReferenceIllustration extends StatelessWidget {
+  const RailDepthReferenceIllustration({super.key});
+  static const _asset = 'Screenshot_20261205_054042.jpg';
+  // Coordinates in a proportional 1664 x 1491 reference canvas.
+  static const double _width = 1664;
+  static const double _height = 1491;
+  static const double _left = 108;
+  static const double _top = 1331;
+  static const double _cropWidth = 74;
+  static const double _cropHeight = 120;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    image: true,
+    label: 'Rail depth and sidewear reference illustration',
+    child: AspectRatio(
+      aspectRatio: _width / _height,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(width: _width, height: _height,
+          child: Stack(children: [
+            Positioned.fill(child: Image.asset(_asset, fit: BoxFit.fill, excludeFromSemantics: true)),
+            Positioned(
+              left: _left, top: _top, width: _cropWidth, height: _cropHeight,
+              child: ClipRect(child: Stack(clipBehavior: Clip.hardEdge, children: [
+                Positioned(
+                  left: -_left, top: -_top, width: _width, height: _height,
+                  child: ColorFiltered(
+                    colorFilter: const ColorFilter.matrix(<double>[
+                      1, 0, 0, 0, 0,
+                      0, 0.035, 0, 0, 0,
+                      0, 0.035, 0, 0, 0,
+                      0, 0, 0, 1, 0,
+                    ]),
+                    child: Image.asset(_asset, fit: BoxFit.fill, excludeFromSemantics: true),
+                  ),
+                ),
+              ])),
+            ),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
 class RailProfileChart extends StatelessWidget {
   const RailProfileChart({super.key});
   static const double chartWidth = 1490;
