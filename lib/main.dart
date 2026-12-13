@@ -230,6 +230,38 @@ class _RailWearHomeState extends State<RailWearHome> {
     );
   }
 
+  Widget railTypeDetails(String type, {bool showTitle = true}) {
+    final lines = railTypeDisplay[type]!.split('\n');
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final line in (showTitle ? lines : lines.skip(1)))
+              Text(line, style: TextStyle(
+                fontSize: 14, height: 1.35,
+                fontWeight: line.startsWith('Minimum') ? FontWeight.bold : FontWeight.normal,
+                color: line.startsWith('Minimum') ? gold : null,
+              )),
+          ],
+        )),
+        const SizedBox(width: 6),
+        SizedBox(width: 60, child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final index in RailProfileChart.indicesForType(type))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: RailProfileCrop(index: index, illustrationOnly: true),
+              ),
+          ],
+        )),
+      ],
+    );
+  }
+
   Widget infoTile(IconData icon, String label, String value) => Expanded(
     child: Container(
       padding: const EdgeInsets.all(14),
@@ -346,7 +378,15 @@ class _RailWearHomeState extends State<RailWearHome> {
                 DropdownButtonFormField<String>(
                     value: railType,
                     isExpanded: true,
+                    isDense: false,
                     itemHeight: null,
+                    selectedItemBuilder: (context) => railTypes.map((type) =>
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(railTypeDisplay[type]!.split('\n').first,
+                          softWrap: true, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      ),
+                    ).toList(),
                     decoration: InputDecoration(
                       hintText: 'Select rail type',
                       filled: true,
@@ -360,33 +400,24 @@ class _RailWearHomeState extends State<RailWearHome> {
                       value: type,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Row(
-                          children: [
-                            Expanded(child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (final line in railTypeDisplay[type]!.split('\n'))
-                                  Text(line, style: TextStyle(fontSize: 14, height: 1.35, fontWeight: line.startsWith('Minimum') ? FontWeight.bold : FontWeight.normal, color: line.startsWith('Minimum') ? gold : null)),
-                              ],
-                            )),
-                            const SizedBox(width: 6),
-                            SizedBox(width: 60, child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (final index in RailProfileChart.indicesForType(type))
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 2),
-                                    child: RailProfileCrop(index: index, illustrationOnly: true),
-                                  ),
-                              ],
-                            )),
-                          ],
-                        ),
+                        child: railTypeDetails(type),
                       ),
                     )).toList(),
                     onChanged: (value) => setState(() { railType = value; sideResult = null; depthResult = null; }),
                   ),
+                  if (railType != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF101418),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: border),
+                      ),
+                      child: railTypeDetails(railType!, showTitle: false),
+                    ),
+                  ],
               ]),
             ),
             const SizedBox(height: 10),
