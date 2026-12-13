@@ -48,6 +48,8 @@ class _RailWearHomeState extends State<RailWearHome> {
   static const gold = Color(0xFFF0BE68);
   static const panel = Color(0xFF20262C);
   static const border = Color(0xFFD6B477);
+  // User-specified operational ceiling; controlled grinding standard verification pending.
+  static const int shiftGrindingLimitMm = 5;
 
   final sideWear = TextEditingController();
   final measuredDepth = TextEditingController();
@@ -296,8 +298,9 @@ class _RailWearHomeState extends State<RailWearHome> {
     final rawGrindAvailable = hasResult ? depthResult! - sidewornMinDepth : 0.0;
     final grindAvailable = rawGrindAvailable > 0 ? rawGrindAvailable.floor() : 0;
     final limitReached = grindAvailable < 1;
-    final caution = !limitReached && grindAvailable < 5;
-    final tone = limitReached ? Colors.redAccent : caution ? Colors.amber : const Color(0xFF00E653);
+    final shiftUpperBound = grindAvailable > shiftGrindingLimitMm
+        ? shiftGrindingLimitMm : grindAvailable;
+    final tone = limitReached ? Colors.redAccent : Colors.amber;
 
     return Scaffold(
       body: SafeArea(
@@ -589,7 +592,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                   if (!revealed)
                     TweenAnimationBuilder<double>(
                       key: ValueKey(calculationId),
-                      tween: Tween<double>(begin: 40.0, end: limitReached ? rawGrindAvailable : grindAvailable.toDouble()),
+                      tween: Tween<double>(begin: 40.0, end: limitReached ? rawGrindAvailable : shiftUpperBound.toDouble()),
                       curve: Curves.easeOutCubic,
                       duration: const Duration(milliseconds: 1550),
                       onEnd: () {
@@ -612,10 +615,16 @@ class _RailWearHomeState extends State<RailWearHome> {
                       ),
                       child: Text(limitReached
                         ? 'DO NOT GRIND\nRemaining: ${rawGrindAvailable.toStringAsFixed(2)} mm'
-                        : '${caution ? "CAUTION — BELOW 5 mm" : "GRINDING RESULT"}\nDo not grind more than $grindAvailable mm',
+                         : 'PER-SHIFT CEILING (NOT AUTHORISATION)\n$shiftUpperBound mm maximum before other restrictions',
                         style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: tone)),
                     ),
                   const SizedBox(height: 12),
+                   Text('Calculated remaining rail-depth margin: ${rawGrindAvailable.toStringAsFixed(2)} mm'),
+                   const SizedBox(height: 8),
+                   const Text('5 mm maximum cumulative grinding in one shift without Rail Manager authorisation.', style: TextStyle(color: gold, fontWeight: FontWeight.w800, fontSize: 17)),
+                   const SizedBox(height: 6),
+                   const Text('Account for material already removed during this shift. Any total above 5 mm requires Rail Manager authorisation. Authorisation does not override rail wear limits.', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700)),
+                   const SizedBox(height: 8),
                   Text('NR4 lateral head loss: ${lateralLoss.toStringAsFixed(1)} mm'),
                   Text('Minimum depth used: ${sidewornMinDepth.toStringAsFixed(1)} mm'),
                   Text(withinNineMetresOfFishplate!
@@ -623,7 +632,7 @@ class _RailWearHomeState extends State<RailWearHome> {
                       : 'Fishplate rule: base minimum only (over 9 m away)'),
                   const SizedBox(height: 8),
                   const Text(
-                    'Calculated rail-depth margin only. Verify the applicable controlled standards and all other grinding restrictions before work.',
+                    'Draft calculation only — not permission to grind. The 5 mm shift rule is user-specified and awaiting controlled-standard verification. The existing fishplate calculation also requires reconciliation with NR/L2/TRK/001 Module 09 Issue 7, Table 6 (sideworn rail). Verify all applicable limits and procedures before operational use.',
                     style: TextStyle(color: Color(0xFFCFDBDE), fontSize: 12),
                   ),
                 ]),
@@ -668,6 +677,8 @@ class _RailWearHomeState extends State<RailWearHome> {
                   Text('📖  QUICK REFERENCE', style: TextStyle(fontWeight: FontWeight.w800)),
                   Divider(),
                   Text('NR4 relationship\nL = 9 − 0.5S'),
+                   Divider(),
+                   Text('Grinding per shift: 5 mm maximum without Rail Manager authorisation (pending controlled-standard verification).'),
                   Divider(),
                   Text('Pre-1979 rail\nUltrasonic test required before grinding'),
                   Divider(),
