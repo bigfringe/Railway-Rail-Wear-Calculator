@@ -739,17 +739,6 @@ class _RailWearHomeState extends State<RailWearHome> {
                   }),
                   const SizedBox(height: 8),
                   const Center(child: Text('Tap a rail profile to enlarge')),
-                  const SizedBox(height: 12),
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => const RailProfileViewer(),
-                    )),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: const RailProfileChart(),
-                    ),
-                  ),
-                  const Center(child: Text('Full reference chart • Tap to enlarge')),
                 ],
               ),
             ),
