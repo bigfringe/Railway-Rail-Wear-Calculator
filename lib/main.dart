@@ -724,7 +724,6 @@ class _RailWearHomeState extends State<RailWearHome> {
                     child: Text('RAIL SECTION ENGINEERING PROFILES',
                       style: TextStyle(color: gold, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
                   ),
-                  const Padding(padding: EdgeInsets.all(8), child: Text('Rail section reference — verify applicable dimensions and wear limits against the controlled standard before use.', textAlign: TextAlign.center, style: TextStyle(color: Colors.amber, fontSize: 12))),
                   LayoutBuilder(builder: (context, constraints) {
                     final columns = constraints.maxWidth >= 700 ? 3 : (constraints.maxWidth >= 500 ? 2 : 1);
                     final tileWidth = (constraints.maxWidth - (columns - 1) * 8) / columns;
@@ -1121,11 +1120,6 @@ class _RailProfileViewerState extends State<RailProfileViewer> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.black,
     appBar: AppBar(title: Text(widget.brandMarkings ? 'Rail identification & brand markings' : widget.profileIndex == null ? 'Rail section profiles' : RailProfileChart.names[widget.profileIndex!])),
-    bottomNavigationBar: widget.brandMarkings ? null : const SafeArea(
-      child: Padding(padding: EdgeInsets.all(10), child: Text(
-        'Rail section reference — check applicable dimensions and limits against the controlled standard.',
-        textAlign: TextAlign.center, style: TextStyle(color: Colors.amber, fontSize: 12))),
-    ),
     body: GestureDetector(
       onDoubleTapDown: (details) => _tap = details,
       onDoubleTap: () {
