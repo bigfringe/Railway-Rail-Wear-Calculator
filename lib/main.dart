@@ -892,6 +892,8 @@ class _LaunchEyeState extends State<_LaunchEye> {
       await _video.setLooping(false);
       await _video.setVolume(0);
       if (!mounted || _fading) return;
+      await _video.setPlaybackSpeed(1.3);
+      if (!mounted || _fading) return;
       _video.addListener(_checkEnd);
       setState(() => _ready = true);
       await _video.play();
